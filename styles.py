@@ -36,15 +36,21 @@ html, body, .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"]
     color: var(--text-primary) !important;
 }
 
-/* Hide Streamlit Deploy button, toolbar & footer for clean white-label deployment */
+/* Hide Streamlit Deploy button, action menu & footer while keeping sidebar expand button visible */
 .stAppDeployButton,
 [data-testid="stAppDeployButton"],
 .stDeployButton,
-[data-testid="stToolbar"],
+[data-testid="stToolbarActions"],
+[data-testid="stMainMenu"],
 #MainMenu,
 footer {
     display: none !important;
     visibility: hidden !important;
+}
+
+[data-testid="stExpandSidebarButton"] {
+    display: flex !important;
+    visibility: visible !important;
 }
 
 /* Streamlit main block container */
