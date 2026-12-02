@@ -23,7 +23,7 @@ import signal_stack
 import adaptive_interview
 import crawler
 import brief_generator
-from mock_data import INTERVIEW_QUESTIONS
+from adaptive_interview import BASELINE_INTERVIEW_QA as INTERVIEW_QUESTIONS
 
 
 ZERODHA_QA = [

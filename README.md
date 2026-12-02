@@ -45,7 +45,7 @@ d:\edxso_signal\
 ├── llm_client.py               # Unified Groq + Gemini JSON LLM router with TPM guards
 ├── styles.py                   # Executive light theme CSS + render_html helper
 ├── schema.sql                  # Exported SQLite schema DDL (7 tables & indices)
-├── mock_data.py                # Fallback baseline reference templates
+├── render.yaml                 # Render.com deployment blueprint
 ├── requirements.txt            # Python dependencies
 ├── .env.example                # Environment variable template (GROQ_API_KEY, GEMINI_API_KEY)
 ├── .streamlit/config.toml      # Streamlit light theme & minimal toolbar config

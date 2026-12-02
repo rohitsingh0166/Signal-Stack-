@@ -169,94 +169,21 @@ def _slugify(text: str) -> str:
 
 
 def _seed_initial_data(conn: sqlite3.Connection) -> None:
-    """Seeds baseline companies, sources, and signals if database is currently empty."""
+    """Seeds baseline multi-industry companies via seed_data if database is completely empty."""
     cursor = conn.cursor()
     cursor.execute("SELECT COUNT(*) FROM companies;")
     if cursor.fetchone()[0] > 0:
         return  # Already seeded
 
-    from mock_data import COMPANIES, INTERVIEW_QUESTIONS, SOURCES_DATA, LIVE_SIGNALS, EXECUTIVE_BRIEF
-
-    # 1. Seed Companies
-    for label, info in COMPANIES.items():
-        comp_id = _slugify(info["name"])
-        # For MeetUniversity, seed initial verified facts & assumptions
-        v_facts = []
-        assump = []
-        if comp_id == "meetuniversity":
-            v_facts = list(INTERVIEW_QUESTIONS[0]["facts"]) + list(INTERVIEW_QUESTIONS[1]["facts"]) + list(INTERVIEW_QUESTIONS[2]["facts"])
-            assump = list(INTERVIEW_QUESTIONS[0]["assumptions"]) + list(INTERVIEW_QUESTIONS[1]["assumptions"]) + list(INTERVIEW_QUESTIONS[2]["assumptions"])
-
-        cursor.execute("""
-            INSERT OR IGNORE INTO companies (id, name, website, industry, verified_facts, assumptions)
-            VALUES (?, ?, ?, ?, ?, ?);
-        """, (
-            comp_id,
-            label,  # Use label for clean display switcher (e.g. "MeetUniversity (EdTech/Study Abroad)")
-            info.get("website", ""),
-            info.get("industry", ""),
-            json.dumps(v_facts),
-            json.dumps(assump)
-        ))
-
-    # 2. Seed Interview Q&A for MeetUniversity (first 3 questions answered)
-    meet_id = "meetuniversity"
-    for q in INTERVIEW_QUESTIONS[:3]:
-        cursor.execute("""
-            INSERT OR IGNORE INTO interview_qa (company_id, question_number, question, answer, category)
-            VALUES (?, ?, ?, ?, ?);
-        """, (
-            meet_id,
-            q["id"],
-            q["question"],
-            q["sample_answer"],
-            q["category"]
-        ))
-
-    # 3. Seed Sources for MeetUniversity (24 sources)
-    for src in SOURCES_DATA:
-        # Normalize category
-        cat = src["category"]
-        cursor.execute("""
-            INSERT INTO sources (company_id, category, name, url, source_type, inclusion_reason, health_status)
-            VALUES (?, ?, ?, ?, ?, ?, ?);
-        """, (
-            meet_id,
-            cat,
-            src["name"],
-            src["url"],
-            src.get("type", "Web"),
-            src.get("reason", "Strategic signal source"),
-            src.get("status", "Active")
-        ))
-
-    # 4. Seed Live Signals for MeetUniversity
-    for sig in LIVE_SIGNALS:
-        cursor.execute("""
-            INSERT INTO signals (company_id, source_id, category, title, summary, evidence_quote, evidence_url, business_impact, relevance_score)
-            VALUES (?, NULL, ?, ?, ?, ?, ?, ?, ?);
-        """, (
-            meet_id,
-            sig["category"],
-            sig["title"],
-            sig.get("recommended_action", ""),
-            sig.get("evidence_quote", ""),
-            sig.get("source_url", ""),
-            sig.get("business_impact", "Medium"),
-            9.2 if sig.get("business_impact") == "High" else 7.8
-        ))
-
-    # 5. Seed Latest Brief for MeetUniversity
-    cursor.execute("""
-        INSERT INTO briefs (company_id, brief_data, week_label)
-        VALUES (?, ?, ?);
-    """, (
-        meet_id,
-        json.dumps(EXECUTIVE_BRIEF),
-        "Week 23, 2026"
-    ))
-
     conn.commit()
+    try:
+        import seed_data
+        import brief_generator
+        ids = seed_data.seed_all_companies(clean_reset=False)
+        for cid in ids:
+            brief_generator.generate_monday_brief(cid)
+    except Exception:
+        pass
 
 
 # ==============================================================================

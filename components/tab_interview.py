@@ -9,7 +9,7 @@ import json
 import database
 import company_researcher
 import adaptive_interview
-from mock_data import INTERVIEW_QUESTIONS
+from adaptive_interview import BASELINE_INTERVIEW_QA as INTERVIEW_QUESTIONS
 
 def render_tab_interview():
     """Renders Company Setup & Adaptive Interview powered by real research and 10-pillar engine."""
