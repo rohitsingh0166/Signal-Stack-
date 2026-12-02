@@ -566,6 +566,16 @@ def export_brief_pdf(brief: Dict[str, Any], company_name: Optional[str] = None) 
     pdf.cell(0, 6, _latin1_safe(f"Entity: {comp} | Generated: {brief.get('generated_at', '')}"), ln=True)
     pdf.ln(4)
 
+    eff_width = getattr(pdf, "epw", 180)
+
+    def _safe_multi(h: float, txt: str) -> None:
+        pdf.set_x(pdf.l_margin)
+        # Break/shorten any long unbroken token (such as 500-char Google News RSS URLs)
+        wrapped = re.sub(r"(\S{70,})", lambda m: m.group(1)[:67] + "...", txt)
+        if not wrapped.strip():
+            return
+        pdf.multi_cell(eff_width, h, wrapped)
+
     for raw_line in md_text.splitlines():
         line = _latin1_safe(raw_line.strip())
         if not line or line == "---":
@@ -576,18 +586,15 @@ def export_brief_pdf(brief: Dict[str, Any], company_name: Optional[str] = None) 
         elif line.startswith("## "):
             pdf.ln(3)
             pdf.set_font("Helvetica", "B", 13)
-            pdf.multi_cell(0, 7, line.replace("## ", ""))
+            _safe_multi(7, line.replace("## ", ""))
             pdf.ln(1)
         elif line.startswith("### "):
             pdf.set_font("Helvetica", "B", 11)
-            pdf.multi_cell(0, 6, line.replace("### ", ""))
+            _safe_multi(6, line.replace("### ", ""))
         else:
             pdf.set_font("Helvetica", "", 9.5)
             cleaned = line.replace("**", "").replace("`", "")
-            # Truncate ultra-long unbroken URLs slightly so FPDF cell wrapping never fails
-            if len(cleaned) > 160 and "http" in cleaned and " " not in cleaned[-120:]:
-                cleaned = cleaned[:160] + "..."
-            pdf.multi_cell(0, 5, cleaned)
+            _safe_multi(5, cleaned)
 
     if getattr(fpdf, "__version__", "").startswith("1."):
         raw_out = pdf.output(dest="S")
