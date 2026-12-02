@@ -36,10 +36,13 @@ html, body, .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"]
     color: var(--text-primary) !important;
 }
 
-/* Hide Streamlit Deploy button */
+/* Hide Streamlit Deploy button, toolbar & footer for clean white-label deployment */
 .stAppDeployButton,
 [data-testid="stAppDeployButton"],
-.stDeployButton {
+.stDeployButton,
+[data-testid="stToolbar"],
+#MainMenu,
+footer {
     display: none !important;
     visibility: hidden !important;
 }
